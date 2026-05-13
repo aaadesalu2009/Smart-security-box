@@ -1,0 +1,7 @@
+flask
+supabase
+pyjwt
+bcrypt
+flask-cors
+python-dotenv
+gunicorn

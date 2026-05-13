@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Smart Security Box</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard">
+        <div class="mobile-header">
+            <h2 style="font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                <span style="color: var(--primary);">✦</span> Security Box
+            </h2>
+            <button class="menu-toggle" onclick="toggleMobileMenu()">☰</button>
+        </div>
+        <aside id="sidebar">
+            <div style="margin-bottom: 3rem;">
+                <h2 style="font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <span style="color: var(--primary);">✦</span> Security Box Admin
+                </h2>
+            </div>
+            <nav>
+                <div class="nav-item active" onclick="showSection('overview')">Overview</div>
+                <div class="nav-item" onclick="showSection('devices')">Devices</div>
+                <div class="nav-item" onclick="showSection('logs')">Activity Logs</div>
+                <div class="nav-item" onclick="logout()" style="margin-top: 2rem; color: var(--error);">Logout</div>
+            </nav>
+        </aside>
+
+        <main>
+            <section id="overview" class="content-section">
+                <header style="margin-bottom: 2rem;">
+                    <h1>System Overview</h1>
+                    <p>Real-time status of your security network.</p>
+                </header>
+
+                <div class="card-grid">
+                    <div class="stat-card">
+                        <p class="stat-label">Online Devices</p>
+                        <h2 id="statOnline">0</h2>
+                        <span class="stat-trend trend-up">↑ Live</span>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Success Rate</p>
+                        <h2 id="statSuccessRate">0%</h2>
+                        <span id="statSuccessCount" class="stat-trend">0 successful</span>
+                    </div>
+                    <div class="stat-card alert-card" id="alertCard">
+                        <p class="stat-label">Unauthorized Alerts</p>
+                        <h2 id="statAlerts">0</h2>
+                        <span class="stat-trend">Last 24h</span>
+                    </div>
+                </div>
+
+                <div class="card-grid" style="grid-template-columns: 2fr 1fr;">
+                    <div class="card">
+                        <h3>Access Trends (Last 24h)</h3>
+                        <div class="chart-container" id="activityChart">
+                            <!-- Visual bars will be injected here -->
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Quick Actions</h3>
+                        <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.8rem;">
+                            <button class="action-btn" onclick="generateOTP()">Generate OTP</button>
+                            <button class="action-btn" style="background: var(--glass);" onclick="setMasterPin()">Manage PINs</button>
+                        </div>
+                        <div id="activeOTPDisplay" style="margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 12px; display: none;">
+                            <p style="margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-dim);">Active OTP</p>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span id="currentOTP" style="font-size: 1.5rem; font-weight: 600; letter-spacing: 0.1em; color: var(--primary);">------</span>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span id="otpCountdown" style="font-family: monospace; color: var(--error);">00:00</span>
+                                    <button onclick="clearOTP()" style="background: none; border: none; color: var(--text-dim); cursor: pointer; padding: 2px; font-size: 0.8rem;" title="Clear OTP">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Recent Activity</h3>
+                    <div class="table-responsive">
+                        <table id="recentLogsTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Device</th>
+                                    <th>Event</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="devices" class="content-section" style="display: none;">
+                <header style="margin-bottom: 2rem;">
+                    <h1>Devices</h1>
+                    <p>Manage your registered IoT hardware.</p>
+                </header>
+                <div id="deviceList" class="card-grid">
+                    <!-- Device cards will be injected here -->
+                </div>
+            </section>
+
+            <section id="logs" class="content-section" style="display: none;">
+                <header style="margin-bottom: 2rem;">
+                    <h1>Activity Logs</h1>
+                    <p>Full history of all access attempts.</p>
+                </header>
+                <div class="card">
+                    <div class="table-responsive">
+                        <table id="fullLogsTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Device ID</th>
+                                    <th>Event Type</th>
+                                    <th>Result</th>
+                                    <th>Message</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Check Auth
+        if (!localStorage.getItem('adminToken')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- PIN Management Modal -->
+    <div id="pinModal" class="modal">
+        <div class="modal-content glass-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 id="pinModalTitle">Manage Static PIN</h2>
+                <button class="menu-toggle" onclick="closePinModal()" style="font-size: 1.2rem;">✕</button>
+            </div>
+            <p id="pinModalDesc">Update the permanent access code for this device.</p>
+            
+            <div class="input-group">
+                <label>Device ID</label>
+                <input type="text" id="pinDeviceId" readonly style="opacity: 0.6; cursor: not-allowed;">
+            </div>
+
+            <div class="input-group">
+                <label>Current Static PIN</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="password" id="currentStaticPin" readonly value="••••••">
+                    <button class="action-btn" id="revealPinBtn" onclick="revealCurrentPin()" style="width: auto; padding: 0.5rem 1rem;">Show</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>New Static PIN (Numeric only)</label>
+                <input type="text" id="newStaticPin" placeholder="e.g. 123456" maxlength="8">
+            </div>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="action-btn" onclick="saveNewPin()" style="flex: 1;">Update PIN</button>
+                <button class="action-btn" onclick="closePinModal()" style="flex: 1; background: var(--glass);">Cancel</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
