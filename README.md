@@ -26,6 +26,13 @@ Keypad (4x4) ──> ESP32 ──WiFi──> Flask API (Render) ──> Supabase
 - The box also has an offline master PIN (`224434` in `firmware/firmware.ino`).
   Change it before you deploy.
 
+## Preview
+
+![Smart Security Box admin dashboard](docs/dashboard.png)
+
+The admin dashboard in demo mode. It shows the devices, access trends, and
+recent activity.
+
 ## Project structure
 
 ```
